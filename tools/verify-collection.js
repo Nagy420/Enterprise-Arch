@@ -6,6 +6,26 @@ const root = path.resolve(__dirname, '..');
 const p = path.join(root, 'postman', 'Asset-Request-Portal.postman_collection.json');
 const fail = (msg) => { console.error(`FAIL ${msg}`); process.exitCode = 1; };
 
+if (process.argv.includes('--evidence')) {
+  const dir = path.join(root, 'evidence', 'postman');
+  const pngs = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.png')) : [];
+  if (pngs.length < 6) fail(`expected >= 6 evidence screenshots, found ${pngs.length}`);
+  for (const f of pngs) {
+    const sig = fs.readFileSync(path.join(dir, f)).subarray(0, 8).toString('hex');
+    if (sig !== '89504e470d0a1a0a') fail(`${f} is not a PNG`);
+  }
+  const notes = path.join(root, 'evidence', 'README.md');
+  if (!fs.existsSync(notes)) fail('missing evidence/README.md');
+  else {
+    const text = fs.readFileSync(notes, 'utf8');
+    if (!text.includes('https://')) fail('evidence/README.md has no mock URL');
+    if (!/mock|pstmn|postman/i.test(text)) fail('evidence/README.md does not identify the mock');
+  }
+  if (process.exitCode) { console.error('evidence check FAILED'); process.exit(1); }
+  console.log('evidence check PASS');
+  process.exit(0);
+}
+
 if (!fs.existsSync(p)) {
   console.error('FAIL missing postman/Asset-Request-Portal.postman_collection.json');
   process.exit(1);
