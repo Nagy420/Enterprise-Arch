@@ -1,0 +1,10 @@
+node_modules/
+.superpowers/
+*.out.txt
+*.err.txt
+.env
+*.token
+credential*.json
+evidence/raw-*
+.DS_Store
+Thumbs.db
