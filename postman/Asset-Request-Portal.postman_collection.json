@@ -1,0 +1,214 @@
+{
+  "info": {
+    "_postman_id": "7b0c5d10-9a1e-4d5f-9f2c-assetreq01",
+    "name": "Asset Request Portal",
+    "description": "REST API for the Internal Asset & Hardware Request Portal. Every request has a saved example response so the collection can be published as a Postman mock server.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://mock.pstmn.io", "type": "string" },
+    { "key": "token", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "00 Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"employee@nagy69.com\",\"password\":\"demo\"}" },
+            "url": { "raw": "{{baseUrl}}/api/v1/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "login"] }
+          },
+          "response": [
+            { "name": "Login success", "status": "OK", "code": 200, "_postman_previewlanguage": "json", "header": [], "cookie": [], "body": "{\"token\":\"eyJhbGciOiJIUzI1NiJ9.demo\",\"token_type\":\"Bearer\",\"employee_id\":\"emp-1\",\"role\":\"Employee\"}" }
+          ],
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Status is 200\", () => pm.response.to.have.status(200));", "pm.test(\"Token returned\", () => pm.expect(pm.response.json().token).to.be.a('string'));", "pm.collectionVariables.set('token', pm.response.json().token);"] } }]
+        },
+        {
+          "name": "Get current user",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/users/me", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "me"] }
+          },
+          "response": [
+            { "name": "Current employee", "status": "OK", "code": 200, "_postman_previewlanguage": "json", "header": [], "cookie": [], "body": "{\"employee_id\":\"emp-1\",\"full_name\":\"Nagy Demo\",\"email\":\"employee@nagy69.com\",\"department_id\":\"dep-1\",\"role\":\"Employee\"}" }
+          ],
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Status is 200\", () => pm.response.to.have.status(200));", "pm.test(\"Employee id is emp-1\", () => pm.expect(pm.response.json().employee_id).to.eql('emp-1'));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "01 Requests (happy path)",
+      "item": [
+        {
+          "name": "Create request",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"requester_id\":\"emp-1\",\"urgency\":\"normal\",\"justification\":\"New laptop for onboarding\",\"items\":[{\"catalog_item_id\":\"cat-1\",\"quantity\":1}]}" },
+            "url": { "raw": "{{baseUrl}}/api/v1/asset-requests", "host": ["{{baseUrl}}"], "path": ["api", "v1", "asset-requests"] }
+          },
+          "response": [
+            { "name": "Draft created", "status": "Created", "code": 201, "_postman_previewlanguage": "json", "header": [], "cookie": [], "body": "{\"request_id\":\"req-1\",\"status\":\"Draft\",\"requester_id\":\"emp-1\",\"created_at\":\"2026-12-07T10:00:00Z\"}" }
+          ],
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Status is 201\", () => pm.response.to.have.status(201));", "pm.test(\"Request id returned\", () => pm.expect(pm.response.json().request_id).to.eql('req-1'));"] } }]
+        },
+        {
+          "name": "List requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/v1/asset-requests?status=Submitted", "host": ["{{baseUrl}}"], "path": ["api", "v1", "asset-requests"], "query": [{ "key": "status", "value": "Submitted" }] }
+          },
+          "response": [
+            { "name": "Request list", "status": "OK", "code": 200, "_postman_previewlanguage": "json", "header": [], "cookie": [], "body": "{\"requests\":[{\"request_id\":\"req-1\",\"status\":\"Submitted\"}],\"total\":1}" }
+          ],
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Status is 200\", () => pm.response.to.have.status(200));", "pm.test(\"List has total\", () => pm.expect(pm.response.json().total).to.be.a('number'));"] } }]
+        },
+        {
+          "name": "Get request by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/v1/asset-requests/req-1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "asset-requests", "req-1"] }
+          },
+          "response": [
+            { "name": "Request found", "status": "OK", "code": 200, "_postman_previewlanguage": "json", "header": [], "cookie": [], "body": "{\"request_id\":\"req-1\",\"status\":\"Manager Approval\",\"justification\":\"New laptop for onboarding\",\"items\":[{\"catalog_item_id\":\"cat-1\",\"quantity\":1}]}" },
+            { "name": "Request not found", "status": "Not Found", "code": 404, "_postman_previewlanguage": "json", "header": [], "cookie": [], "body": "{\"error\":\"Request not found\"}" }
+          ],
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Status is 200\", () => pm.response.to.have.status(200));", "pm.test(\"Status is Manager Approval\", () => pm.expect(pm.response.json().status).to.eql('Manager Approval'));"] } }]
+        },
+        {
+          "name": "Submit request",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": { "raw": "{{baseUrl}}/api/v1/asset-requests/req-1/submit", "host": ["{{baseUrl}}"], "path": ["api", "v1", "asset-requests", "req-1", "submit"] }
+          },
+          "response": [
+            { "name": "Submitted and routed", "status": "OK", "code": 200, "_postman_previewlanguage": "json", "header": [], "cookie": [], "body": "{\"request_id\":\"req-1\",\"status\":\"Manager Approval\"}" },
+            { "name": "Validation error", "status": "Unprocessable Entity", "code": 422, "_postman_previewlanguage": "json", "header": [], "cookie": [], "body": "{\"error\":\"Justification and at least one item required\"}" }
+          ],
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Status is 200\", () => pm.response.to.have.status(200));", "pm.test(\"Routed to Manager Approval\", () => pm.expect(pm.response.json().status).to.eql('Manager Approval'));"] } }]
+        },
+        {
+          "name": "Approve request",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"comment\":\"Approved for onboarding\"}" },
+            "url": { "raw": "{{baseUrl}}/api/v1/asset-requests/req-1/approve", "host": ["{{baseUrl}}"], "path": ["api", "v1", "asset-requests", "req-1", "approve"] }
+          },
+          "response": [
+            { "name": "Approved to IT Review", "status": "OK", "code": 200, "_postman_previewlanguage": "json", "header": [], "cookie": [], "body": "{\"request_id\":\"req-1\",\"status\":\"IT Review\"}" },
+            { "name": "Forbidden", "status": "Forbidden", "code": 403, "_postman_previewlanguage": "json", "header": [], "cookie": [], "body": "{\"error\":\"Only a manager can approve\"}" }
+          ],
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Status is 200\", () => pm.response.to.have.status(200));", "pm.test(\"Moved to IT Review\", () => pm.expect(pm.response.json().status).to.eql('IT Review'));"] } }]
+        },
+        {
+          "name": "Reserve asset",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"catalog_item_id\":\"cat-1\"}" },
+            "url": { "raw": "{{baseUrl}}/api/v1/asset-requests/req-1/reserve", "host": ["{{baseUrl}}"], "path": ["api", "v1", "asset-requests", "req-1", "reserve"] }
+          },
+          "response": [
+            { "name": "Asset reserved", "status": "OK", "code": 200, "_postman_previewlanguage": "json", "header": [], "cookie": [], "body": "{\"request_id\":\"req-1\",\"status\":\"Reserved\",\"asset_tag\":\"AST-001\"}" },
+            { "name": "Out of stock", "status": "Conflict", "code": 409, "_postman_previewlanguage": "json", "header": [], "cookie": [], "body": "{\"error\":\"No stock available\"}" }
+          ],
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Status is 200\", () => pm.response.to.have.status(200));", "pm.test(\"Asset tag assigned\", () => pm.expect(pm.response.json().asset_tag).to.eql('AST-001'));"] } }]
+        },
+        {
+          "name": "Hand over asset",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"asset_tag\":\"AST-001\"}" },
+            "url": { "raw": "{{baseUrl}}/api/v1/asset-requests/req-1/handover", "host": ["{{baseUrl}}"], "path": ["api", "v1", "asset-requests", "req-1", "handover"] }
+          },
+          "response": [
+            { "name": "Handed over", "status": "OK", "code": 200, "_postman_previewlanguage": "json", "header": [], "cookie": [], "body": "{\"request_id\":\"req-1\",\"status\":\"Handed Over\",\"asset_tag\":\"AST-001\",\"assigned_to\":\"emp-1\"}" }
+          ],
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Status is 200\", () => pm.response.to.have.status(200));", "pm.test(\"Assigned to emp-1\", () => pm.expect(pm.response.json().assigned_to).to.eql('emp-1'));"] } }]
+        },
+        {
+          "name": "Complete request",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": { "raw": "{{baseUrl}}/api/v1/asset-requests/req-1/complete", "host": ["{{baseUrl}}"], "path": ["api", "v1", "asset-requests", "req-1", "complete"] }
+          },
+          "response": [
+            { "name": "Closed", "status": "OK", "code": 200, "_postman_previewlanguage": "json", "header": [], "cookie": [], "body": "{\"request_id\":\"req-1\",\"status\":\"Closed\"}" }
+          ],
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Status is 200\", () => pm.response.to.have.status(200));", "pm.test(\"Request closed\", () => pm.expect(pm.response.json().status).to.eql('Closed'));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "02 Validation & errors",
+      "item": [
+        {
+          "name": "Reject request",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"comment\":\"Budget not approved\"}" },
+            "url": { "raw": "{{baseUrl}}/api/v1/asset-requests/req-1/reject", "host": ["{{baseUrl}}"], "path": ["api", "v1", "asset-requests", "req-1", "reject"] }
+          },
+          "response": [
+            { "name": "Rejected with comment", "status": "OK", "code": 200, "_postman_previewlanguage": "json", "header": [], "cookie": [], "body": "{\"request_id\":\"req-1\",\"status\":\"Rejected\",\"comment\":\"Budget not approved\"}" }
+          ],
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Status is 200\", () => pm.response.to.have.status(200));", "pm.test(\"Request rejected\", () => pm.expect(pm.response.json().status).to.eql('Rejected'));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "03 Assets & audit",
+      "item": [
+        {
+          "name": "Get asset catalog",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/v1/assets/catalog", "host": ["{{baseUrl}}"], "path": ["api", "v1", "assets", "catalog"] }
+          },
+          "response": [
+            { "name": "Catalog", "status": "OK", "code": 200, "_postman_previewlanguage": "json", "header": [], "cookie": [], "body": "{\"items\":[{\"catalog_item_id\":\"cat-1\",\"category\":\"Laptop\",\"model\":\"ThinkPad X1\",\"unit_cost\":45000},{\"catalog_item_id\":\"cat-2\",\"category\":\"Monitor\",\"model\":\"27 inch 4K\",\"unit_cost\":12000}]}" }
+          ],
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Status is 200\", () => pm.response.to.have.status(200));", "pm.test(\"Catalog has items\", () => pm.expect(pm.response.json().items.length).to.be.above(0));"] } }]
+        },
+        {
+          "name": "Get asset availability",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/v1/assets/availability", "host": ["{{baseUrl}}"], "path": ["api", "v1", "assets", "availability"] }
+          },
+          "response": [
+            { "name": "Availability", "status": "OK", "code": 200, "_postman_previewlanguage": "json", "header": [], "cookie": [], "body": "{\"items\":[{\"catalog_item_id\":\"cat-1\",\"available\":12,\"reserved\":1}]}" }
+          ],
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Status is 200\", () => pm.response.to.have.status(200));", "pm.test(\"Available count numeric\", () => pm.expect(pm.response.json().items[0].available).to.be.a('number'));"] } }]
+        },
+        {
+          "name": "Get audit logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/v1/audit-logs?entity_id=req-1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "audit-logs"], "query": [{ "key": "entity_id", "value": "req-1" }] }
+          },
+          "response": [
+            { "name": "Audit trail", "status": "OK", "code": 200, "_postman_previewlanguage": "json", "header": [], "cookie": [], "body": "{\"logs\":[{\"log_id\":1,\"entity_type\":\"Request\",\"entity_id\":\"req-1\",\"action\":\"Submit\",\"actor_id\":\"emp-1\",\"occurred_at\":\"2026-12-07T10:05:00Z\"},{\"log_id\":2,\"entity_type\":\"Request\",\"entity_id\":\"req-1\",\"action\":\"Approve\",\"actor_id\":\"mgr-1\",\"occurred_at\":\"2026-12-07T10:10:00Z\"}]}" }
+          ],
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"Status is 200\", () => pm.response.to.have.status(200));", "pm.test(\"Audit log has actions\", () => pm.expect(pm.response.json().logs.length).to.be.above(0));"] } }]
+        }
+      ]
+    }
+  ]
+}
