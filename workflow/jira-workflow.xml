@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Asset Request Portal — Jira workflow descriptor.
+  Mirrors workflow/workflow.json: 11 statuses, 12 transitions, initial state Draft.
+  Import into Jira via Project settings > Workflows > Import, or use as the
+  specification for an equivalent company-managed workflow.
+-->
+<workflow>
+  <name>Asset Request Portal Workflow</name>
+  <description>Employee hardware request lifecycle with manager approval, IT reservation and handover.</description>
+  <statuses>
+    <status id="1" name="Draft"/>
+    <status id="2" name="Submitted"/>
+    <status id="3" name="Manager Approval"/>
+    <status id="4" name="IT Review"/>
+    <status id="5" name="Reserved"/>
+    <status id="6" name="On Hold"/>
+    <status id="7" name="Handed Over"/>
+    <status id="8" name="Closed"/>
+    <status id="9" name="Rejected"/>
+    <status id="10" name="Cancelled"/>
+    <status id="11" name="Returned"/>
+  </statuses>
+  <initial-state>Draft</initial-state>
+  <transitions>
+    <transition id="1" name="Create Draft">
+      <from></from><to>Draft</to><actor>Employee</actor>
+    </transition>
+    <transition id="2" name="Submit">
+      <from>Draft</from><to>Submitted</to><actor>Employee</actor>
+      <validators><validator>justification required</validator><validator>at least one request item required</validator></validators>
+    </transition>
+    <transition id="3" name="Route to manager">
+      <from>Submitted</from><to>Manager Approval</to><actor>System</actor>
+    </transition>
+    <transition id="4" name="Approve">
+      <from>Manager Approval</from><to>IT Review</to><actor>Manager</actor>
+      <validators><validator>approver role required</validator></validators>
+    </transition>
+    <transition id="5" name="Reject">
+      <from>Manager Approval</from><to>Rejected</to><actor>Manager</actor>
+      <validators><validator>comment required</validator></validators>
+    </transition>
+    <transition id="6" name="Reserve asset">
+      <from>IT Review</from><to>Reserved</to><actor>IT Technician</actor>
+      <validators><validator>stock available</validator></validators>
+      <postFunctions><postFunction>create Reservation</postFunction><postFunction>write Audit_Log</postFunction><postFunction>send Notification</postFunction></postFunctions>
+    </transition>
+    <transition id="7" name="Place on hold">
+      <from>IT Review</from><to>On Hold</to><actor>IT Technician</actor>
+      <validators><validator>comment required</validator></validators>
+    </transition>
+    <transition id="8" name="Resume">
+      <from>On Hold</from><to>IT Review</to><actor>IT Technician</actor>
+      <validators><validator>stock replenished</validator></validators>
+    </transition>
+    <transition id="9" name="Hand over">
+      <from>Reserved</from><to>Handed Over</to><actor>IT Technician</actor>
+      <validators><validator>asset tag recorded</validator></validators>
+      <postFunctions><postFunction>create Assignment</postFunction><postFunction>write Audit_Log</postFunction><postFunction>send Notification</postFunction></postFunctions>
+    </transition>
+    <transition id="10" name="Complete">
+      <from>Handed Over</from><to>Closed</to><actor>Employee</actor>
+      <postFunctions><postFunction>write Audit_Log</postFunction></postFunctions>
+    </transition>
+    <transition id="11" name="Cancel">
+      <from>Draft</from><from>Submitted</from><to>Cancelled</to><actor>Employee</actor>
+      <validators><validator>before approval only</validator></validators>
+    </transition>
+    <transition id="12" name="Return asset">
+      <from>Closed</from><to>Returned</to><actor>Employee</actor>
+      <postFunctions><postFunction>create Return_Record</postFunction><postFunction>set Asset_Instance status to returned</postFunction><postFunction>write Audit_Log</postFunction></postFunctions>
+    </transition>
+  </transitions>
+</workflow>

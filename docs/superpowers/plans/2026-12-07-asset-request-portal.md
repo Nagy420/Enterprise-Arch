@@ -4,7 +4,7 @@
 
 **Goal:** Produce and publish a complete package for an Internal Asset & Hardware Request Portal — Jira workflow, three diagrams, a Postman cloud-mock API with real test screenshots, and a runnable reference server — in `Nagy420/Enterprise-Arch`.
 
-**Architecture:** One shared source of truth (`workflow/workflow.json`) defines the 12 statuses, 12 transitions and entity names; the importable Jira XML, flowchart and Postman examples are derived from it. The tested API is a Postman Cloud mock (Postman web cannot reach localhost); a small Node server is included only as a runnable reference. Every artifact is generated/validated by a small Node verification script before it is committed.
+**Architecture:** One shared source of truth (`workflow/workflow.json`) defines the 11 statuses, 12 transitions and entity names; the importable Jira XML, flowchart and Postman examples are derived from it. The tested API is a Postman Cloud mock (Postman web cannot reach localhost); a small Node server is included only as a runnable reference. Every artifact is generated/validated by a small Node verification script before it is committed.
 
 **Tech Stack:** Node 26 (`B:\Default Project\node.exe`), npm (`B:\Default Project\npm.cmd`), Mermaid CLI + Chromium headless shell, Postman web + Postman mock server, Jira Cloud, Git (`C:\Program Files\Git\bin\git.exe`), GitHub.
 
@@ -15,7 +15,7 @@
 - Work only inside `B:\Default Project\New folder\asset-request-portal`; `B:\Default Project` cannot take new folders.
 - Repo: `https://github.com/Nagy420/Enterprise-Arch` (public, empty, branch `main`). Jira: `https://nagy69.atlassian.net`. Postman web: `https://app.postman.co`. All three are already signed in.
 - No global git identity; set `user.name` / `user.email` locally in the repo before committing.
-- Exact model: 12 entities from the spec's table, 12 workflow statuses, 12 transitions, 14 API endpoints. Names in diagrams, XML, collection and server must match the spec verbatim.
+- Exact model: 12 entities from the spec's table, 11 workflow statuses, 12 transitions, 14 API endpoints. Names in diagrams, XML, collection and server must match the spec verbatim.
 - Example fixture IDs shared by the collection and server: request `req-1`, requester `emp-1`, asset tag `AST-001`, catalog item `cat-1`.
 - `Manager Approval` is a real waiting state: submit auto-routes into it; `Approve` moves it to `IT Review`.
 - Never commit tokens, passwords, `.env` files or browser session data.
@@ -80,20 +80,20 @@ Commit: `git add . && git commit -m "chore: scaffold asset request portal repo"`
 
 - [ ] **Step 1: Write the failing workflow check**
 
-`tools/verify-workflow.js` — read `workflow/workflow.json`; assert `statuses.length === 12`, `transitions.length === 12`, `entities.length === 12`; assert statuses include `Draft`, `Submitted`, `Manager Approval`, `IT Review`, `Reserved`, `Handed Over`, `Closed`, `Rejected`, `On Hold`, `Cancelled`, `Returned`; assert a transition `Submit` Draft→Submitted, `Route to manager` Submitted→`Manager Approval`, `Approve` `Manager Approval`→`IT Review`, `Reject` `Manager Approval`→`Rejected`, and `Return asset` Closed→`Returned`. Assert every transition's `from` and `to` is in `statuses`. Exit 1 on any failure.
+`tools/verify-workflow.js` — read `workflow/workflow.json`; assert `statuses.length === 11`, `transitions.length === 12`, `entities.length === 12`; assert statuses include `Draft`, `Submitted`, `Manager Approval`, `IT Review`, `Reserved`, `Handed Over`, `Closed`, `Rejected`, `On Hold`, `Cancelled`, `Returned`; assert a transition `Submit` Draft→Submitted, `Route to manager` Submitted→`Manager Approval`, `Approve` `Manager Approval`→`IT Review`, `Reject` `Manager Approval`→`Rejected`, and `Return asset` Closed→`Returned`. Assert every transition's `from` and `to` is in `statuses`. Exit 1 on any failure.
 
 - [ ] **Step 2: Run it and validate the XML shape**
 
 Run: `& 'B:\Default Project\node.exe' tools/verify-workflow.js` → FAIL.
 After writing the XML, run:
 ```powershell
-[xml]$w = Get-Content -Raw workflow/jira-workflow.xml; if ($w.workflow.statuses.status.Count -ne 12 -or $w.workflow.transitions.transition.Count -ne 12 -or $w.workflow.statuses.status.initial -ne 'Draft') { throw 'workflow XML invalid' }
+[xml]$w = Get-Content -Raw workflow/jira-workflow.xml; if ($w.workflow.statuses.status.Count -ne 11 -or $w.workflow.transitions.transition.Count -ne 12 -or $w.workflow.statuses.status.initial -ne 'Draft') { throw 'workflow XML invalid' }
 ```
-Expected: parses cleanly, 12 statuses, 12 transitions, initial `Draft`.
+Expected: parses cleanly, 11 statuses, 12 transitions, initial `Draft`.
 
 - [ ] **Step 3: Implement the two files**
 
-Write `workflow.json` from the spec's status list, 12 transitions (including `Route to manager`) and 12 entity names. Write `jira-workflow.xml` with the same 12 statuses and 12 transitions and the validators named in the spec (justification/item required on Submit, comment required on Reject, asset tag required on Hand over). Keep IDs stable and unique.
+Write `workflow.json` from the spec's status list, 12 transitions (including `Route to manager`) and 12 entity names. Write `jira-workflow.xml` with the same 11 statuses and 12 transitions and the validators named in the spec (justification/item required on Submit, comment required on Reject, asset tag required on Hand over). Keep IDs stable and unique.
 
 - [ ] **Step 4: Verify**
 
@@ -251,7 +251,7 @@ Run: `& 'B:\Default Project\node.exe' tools/verify-workflow.js --jira` → FAIL.
 
 - [ ] **Step 3: Inspect Jira rights and act**
 
-In the signed-in Jira tab, open the project list and check whether workflow administration is available. If yes: import `jira-workflow.xml` into a project (or edit the default scheme to match the 12 statuses), create one demo issue for the happy path and one for the reject path, move each through its states, and screenshot the workflow editor and the issues. If no: create a single documentation issue and attach the XML, screenshot it, and write `NO_ADMIN_ACCESS` in the notes with the exact limitation. Never claim creation that did not happen.
+In the signed-in Jira tab, open the project list and check whether workflow administration is available. If yes: import `jira-workflow.xml` into a project (or edit the default scheme to match the 11 statuses), create one demo issue for the happy path and one for the reject path, move each through its states, and screenshot the workflow editor and the issues. If no: create a single documentation issue and attach the XML, screenshot it, and write `NO_ADMIN_ACCESS` in the notes with the exact limitation. Never claim creation that did not happen.
 
 - [ ] **Step 4: Verify and commit**
 
@@ -270,7 +270,7 @@ Run the `--jira` check → PASS. Commit: `git add workflow evidence/jira tools/v
 
 - [ ] **Step 1: Write the final README**
 
-Include: purpose, the 12-state lifecycle in one line, embedded diagram PNGs (`diagrams/png/er.png`, `dfd-level0.png`, `dfd-level1.png`, `flowchart.png`), a link to the Jira workflow descriptor and Jira evidence, the API endpoint table, the Postman collection and mock URL, embedded evidence screenshots, how to run the reference server, and a short "Verification" section listing the four check commands.
+Include: purpose, the 11-state lifecycle in one line, embedded diagram PNGs (`diagrams/png/er.png`, `dfd-level0.png`, `dfd-level1.png`, `flowchart.png`), a link to the Jira workflow descriptor and Jira evidence, the API endpoint table, the Postman collection and mock URL, embedded evidence screenshots, how to run the reference server, and a short "Verification" section listing the four check commands.
 
 - [ ] **Step 2: Run all checks and the secret scan**
 

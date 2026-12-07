@@ -1,0 +1,118 @@
+{
+  "project": "Internal Asset & Hardware Request Portal",
+  "statuses": [
+    "Draft",
+    "Submitted",
+    "Manager Approval",
+    "IT Review",
+    "Reserved",
+    "On Hold",
+    "Handed Over",
+    "Closed",
+    "Rejected",
+    "Cancelled",
+    "Returned"
+  ],
+  "entities": [
+    "Department",
+    "Employee",
+    "Asset_Catalog_Item",
+    "Asset_Instance",
+    "Request",
+    "Request_Item",
+    "Approval",
+    "Reservation",
+    "Assignment",
+    "Return_Record",
+    "Audit_Log",
+    "Notification"
+  ],
+  "transitions": [
+    {
+      "name": "Create Draft",
+      "from": [],
+      "to": "Draft",
+      "actor": "Employee",
+      "description": "Initial state; requester starts a new asset request."
+    },
+    {
+      "name": "Submit",
+      "from": "Draft",
+      "to": "Submitted",
+      "actor": "Employee",
+      "validators": ["justification required", "at least one request item required"]
+    },
+    {
+      "name": "Route to manager",
+      "from": "Submitted",
+      "to": "Manager Approval",
+      "actor": "System",
+      "description": "Automatic routing into the manager's approval queue."
+    },
+    {
+      "name": "Approve",
+      "from": "Manager Approval",
+      "to": "IT Review",
+      "actor": "Manager",
+      "validators": ["approver role required"]
+    },
+    {
+      "name": "Reject",
+      "from": "Manager Approval",
+      "to": "Rejected",
+      "actor": "Manager",
+      "validators": ["comment required"]
+    },
+    {
+      "name": "Reserve asset",
+      "from": "IT Review",
+      "to": "Reserved",
+      "actor": "IT Technician",
+      "validators": ["stock available"],
+      "postFunctions": ["create Reservation", "write Audit_Log", "send Notification"]
+    },
+    {
+      "name": "Place on hold",
+      "from": "IT Review",
+      "to": "On Hold",
+      "actor": "IT Technician",
+      "validators": ["comment required"]
+    },
+    {
+      "name": "Resume",
+      "from": "On Hold",
+      "to": "IT Review",
+      "actor": "IT Technician",
+      "validators": ["stock replenished"]
+    },
+    {
+      "name": "Hand over",
+      "from": "Reserved",
+      "to": "Handed Over",
+      "actor": "IT Technician",
+      "validators": ["asset tag recorded"],
+      "postFunctions": ["create Assignment", "write Audit_Log", "send Notification"]
+    },
+    {
+      "name": "Complete",
+      "from": "Handed Over",
+      "to": "Closed",
+      "actor": "Employee",
+      "postFunctions": ["write Audit_Log"]
+    },
+    {
+      "name": "Cancel",
+      "from": ["Draft", "Submitted"],
+      "to": "Cancelled",
+      "actor": "Employee",
+      "validators": ["before approval only"]
+    },
+    {
+      "name": "Return asset",
+      "from": "Closed",
+      "to": "Returned",
+      "actor": "Employee",
+      "postFunctions": ["create Return_Record", "set Asset_Instance status to returned", "write Audit_Log"]
+    }
+  ]
+}
