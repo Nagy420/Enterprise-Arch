@@ -1,0 +1,23 @@
+flowchart LR
+  EMP["Employee"] -->|"request + justification"| S1["1.0 Submit & validate"]
+  MGR["Manager"] -->|"decision"| S2["2.0 Route approval"]
+  IT["IT Technician"] -->|"asset tag"| S3["3.0 Check & reserve stock"]
+  EMP -->|"handover confirmation"| S4["4.0 Hand over & return"]
+
+  S1 -->|"validated request"| R[("D1 Requests")]
+  S1 -->|"approval task"| S2
+  S2 -->|"decision record"| A[("D5 Approvals")]
+  S2 -->|"approved request"| S3
+  S3 -->|"stock query"| INV[("D2 Inventory")]
+  S3 -->|"reservation"| RES[("D6 Reservations")]
+  S3 -->|"assignment task"| S4
+  S4 -->|"assignment + return record"| ASG[("D7 Assignments")]
+  S4 -->|"status update"| R
+
+  S1 -->|"event"| S5["5.0 Notify & audit"]
+  S2 -->|"event"| S5
+  S3 -->|"event"| S5
+  S4 -->|"event"| S5
+  S5 -->|"audit events"| AUD[("D4 Audit Log")]
+  S5 -->|"messages"| NOTIFY["Notification service"]
+  USR[("D3 Employees")] -->|"role + department"| S2

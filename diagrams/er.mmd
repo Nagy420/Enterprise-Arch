@@ -1,0 +1,105 @@
+erDiagram
+  Department ||--o{ Employee : employs
+  Employee ||--o{ Request : submits
+  Employee ||--o{ Employee : manages
+  Request ||--|{ Request_Item : contains
+  Asset_Catalog_Item ||--o{ Request_Item : ordered_as
+  Asset_Catalog_Item ||--o{ Asset_Instance : instantiated_as
+  Request ||--o{ Approval : receives
+  Request ||--o| Reservation : reserves
+  Asset_Instance ||--o| Reservation : held_by
+  Request ||--o| Assignment : fulfilled_by
+  Asset_Instance ||--o| Assignment : issued_as
+  Assignment ||--o| Return_Record : closed_by
+  Request ||--o{ Audit_Log : logged_in
+  Request ||--o{ Notification : notifies
+
+  Department {
+    int department_id PK
+    string name
+    string cost_center
+  }
+  Employee {
+    int employee_id PK
+    string full_name
+    string email
+    int department_id FK
+    string role
+    int manager_id FK
+  }
+  Asset_Catalog_Item {
+    int catalog_item_id PK
+    string category
+    string model
+    string specs
+    decimal unit_cost
+  }
+  Asset_Instance {
+    string asset_tag PK
+    string serial_number
+    int catalog_item_id FK
+    string status
+    string location
+  }
+  Request {
+    int request_id PK
+    int requester_id FK
+    string urgency
+    string justification
+    string status
+    datetime created_at
+    datetime updated_at
+  }
+  Request_Item {
+    int request_item_id PK
+    int request_id FK
+    int catalog_item_id FK
+    int quantity
+  }
+  Approval {
+    int approval_id PK
+    int request_id FK
+    int approver_id FK
+    string step
+    string decision
+    string comment
+    datetime decided_at
+  }
+  Reservation {
+    int reservation_id PK
+    int request_id FK
+    string asset_tag FK
+    datetime reserved_at
+    datetime expires_at
+  }
+  Assignment {
+    int assignment_id PK
+    int request_id FK
+    string asset_tag FK
+    int assigned_to FK
+    datetime assigned_at
+    datetime returned_at
+  }
+  Return_Record {
+    int return_id PK
+    int assignment_id FK
+    datetime returned_at
+    string condition
+    int received_by FK
+  }
+  Audit_Log {
+    int log_id PK
+    string entity_type
+    int entity_id
+    string action
+    int actor_id FK
+    datetime occurred_at
+  }
+  Notification {
+    int notification_id PK
+    int user_id FK
+    int request_id FK
+    string channel
+    string message
+    datetime sent_at
+  }

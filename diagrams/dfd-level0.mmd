@@ -1,0 +1,32 @@
+flowchart LR
+  subgraph External["External entities"]
+    EMP["Employee / Requester"]
+    MGR["Manager / Approver"]
+    IT["IT Technician"]
+    HR["HR Identity"]
+    NOTIFY["Notification service"]
+    PROC["Procurement system"]
+  end
+
+  P{{"1.0 Asset Request Portal"}}
+
+  subgraph Stores["Data stores"]
+    R[("D1 Requests")]
+    INV[("D2 Inventory")]
+    USR[("D3 Employees")]
+    AUD[("D4 Audit Log")]
+  end
+
+  EMP -->|"request form + justification"| P
+  MGR -->|"approve / reject decision"| P
+  IT -->|"asset tag + handover confirmation"| P
+  HR -->|"identity + department + role"| P
+  PROC -->|"purchase order status"| P
+  P -->|"request status + assignment"| EMP
+  P -->|"approval task"| MGR
+  P -->|"reservation + handover task"| IT
+  P -->|"email / chat notification"| NOTIFY
+  P -->|"request and approval records"| R
+  P -->|"reservation and stock updates"| INV
+  P -->|"employee and role lookup"| USR
+  P -->|"immutable audit events"| AUD

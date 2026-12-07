@@ -1,0 +1,15 @@
+{
+  "name": "asset-request-portal",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "verify:structure": "node tools/verify-structure.js",
+    "verify:workflow": "node tools/verify-workflow.js",
+    "verify:diagrams": "node tools/verify-diagrams.js",
+    "verify:collection": "node tools/verify-collection.js",
+    "render": "mmdc -i diagrams/er.mmd -o diagrams/png/er.png && mmdc -i diagrams/dfd-level0.mmd -o diagrams/png/dfd-level0.png && mmdc -i diagrams/dfd-level1.mmd -o diagrams/png/dfd-level1.png && mmdc -i diagrams/flowchart.mmd -o diagrams/png/flowchart.png"
+  },
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "^12.2.0"
+  }
+}

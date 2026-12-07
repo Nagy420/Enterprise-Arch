@@ -1,0 +1,28 @@
+flowchart TD
+  START([Employee starts request]) --> T1{"Create Draft"}
+  T1 --> DRAFT["Draft"]
+  DRAFT --> T2{"Submit: justification and item?"}
+  T2 -->|no| DRAFT
+  T2 -->|yes| SUBMITTED["Submitted"]
+  SUBMITTED --> T3{"Cancel before approval?"}
+  T3 -->|yes| CANCELLED["Cancelled"]
+  T3 -->|no| T4{"Route to manager (system)"}
+  T4 --> MGR["Manager Approval"]
+  MGR --> T5{"Approve?"}
+  T5 -->|no| T6{"Reject with comment?"}
+  T6 -->|yes| REJECTED["Rejected"]
+  T5 -->|yes| IT["IT Review"]
+  IT --> T7{"Stock available?"}
+  T7 -->|no| T8{"Place on hold with comment?"}
+  T8 -->|yes| HOLD["On Hold"]
+  HOLD --> T9{"Stock replenished? Resume"}
+  T9 -->|yes| IT
+  T7 -->|yes| T10{"Reserve asset"}
+  T10 --> RESERVED["Reserved"]
+  RESERVED --> T11{"Asset tag recorded? Hand over"}
+  T11 --> HANDOVER["Handed Over"]
+  HANDOVER --> T12{"Requester confirms complete?"}
+  T12 --> CLOSED["Closed"]
+  CLOSED --> T13{"Return asset?"}
+  T13 -->|yes| RETURNED["Returned"]
+  T13 -->|no| END([End])
